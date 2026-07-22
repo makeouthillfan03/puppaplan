@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PuppaPlan — Your Dog's Personalized Training Plan</title>
+<meta name="description" content="Answer 3 quick questions and get a training plan built for your dog's size, age, and #1 behavior issue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  META/FACEBOOK PIXEL — paste your own Pixel base code here before running ads.
+  <script>
+    !function(f,b,e,v,n,t,s){...}(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', 'YOUR_PIXEL_ID');
+    fbq('track', 'PageView');
+  </script>
+-->
+<style>
+  :root{
+    --page-bg:#FFFDFB;
+    --card:#FFFFFF;
+    --ink:#2B2320;
+    --ink-dim:#8A7E78;
+    --line:#EFE7E2;
+
+    /* pink → peach gradient, the site's core theme */
+    --grad-top:#F3A0AC;
+    --grad-mid:#F6C3BE;
+    --grad-bottom:#FCE7D2;
+    --grad-panel:linear-gradient(180deg, var(--grad-top) 0%, var(--grad-mid) 55%, var(--grad-bottom) 100%);
+
+    --rose:#E8798A;
+    --rose-dark:#D45E71;
+    --logo-gradient:linear-gradient(135deg, #B04A5A, #6F2A38);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter', sans-serif;
+    background:var(--page-bg);
+    color:var(--ink);
+    line-height:1.55;
+  }
+  h1,h2,h3{ font-family:'Playfair Display', serif; font-weight:600; }
+  button, a, input{
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .1s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  button:active:not(:disabled){ transform:scale(0.97); }
+  a{ color:inherit; }
+
+  /* subtle grain, matching the textured gradient reference */
+  .grain{
+    position:absolute; inset:0; pointer-events:none; opacity:0.5; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  }
+
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:26px 48px; max-width:1200px; margin:0 auto;
+  }
+  .brand{
+    font-family:'Playfair Display', serif; font-size:22px; font-weight:700; letter-spacing:0.2px;
+    background:var(--logo-gradient); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    text-decoration:none;
+  }
+  .nav-links{ display:flex; gap:36px; font-size:14px; color:var(--ink-dim); }
+  .nav-links a{ text-decoration:none; cursor:pointer; }
+  .nav-links a:hover{ color:var(--ink); }
+  .nav-cta{
+    background:var(--ink); color:#fff; border:none; padding:11px 22px;
+    border-radius:999px; font-weight:600; font-size:13px; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .nav-cta:hover{ background:var(--rose-dark); }
+
+  /* Hero */
+  .hero{
+    max-width:1200px; margin:20px auto 0; padding:20px 48px 70px;
+    display:grid; grid-template-columns:0.95fr 1.05fr; gap:50px; align-items:center;
+  }
+  @media (max-width:860px){ .hero{ grid-template-columns:1fr; padding-top:0; } }
+  .eyebrow{ font-size:13px; color:var(--ink-dim); letter-spacing:0.5px; margin-bottom:18px; }
+  .hero h1{
+    font-size:clamp(38px,5vw,58px); line-height:1.08; margin-bottom:26px; color:var(--ink);
+  }
+  .hero p{ font-size:16px; color:var(--ink-dim); margin-bottom:30px; max-width:420px; }
+  .hero-cta{
+    background:var(--ink); color:#fff; border:none; padding:16px 28px;
+    border-radius:999px; font-weight:600; font-size:15px; cursor:pointer; font-family:'Inter',sans-serif;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .hero-cta:hover{ background:var(--rose-dark); transform:translateY(-1px); }
+  .hero-sub{ font-size:13px; color:var(--ink-dim); margin-top:14px; }
+
+  .hero-art{
+    position:relative; border-radius:28px; overflow:hidden;
+    background:var(--grad-panel);
+    min-height:440px; display:flex; align-items:center; justify-content:center;
+  }
+  .hero-art .mascot{
+    position:relative; z-index:1; width:280px; height:280px; border-radius:50%;
+    box-shadow:0 20px 50px rgba(110,40,50,0.25); border:6px solid rgba(255,255,255,0.6);
+  }
+  .float-chip{
+    position:absolute; z-index:1; background:#fff; border-radius:18px; padding:14px 18px;
+    box-shadow:0 14px 30px rgba(110,40,50,0.18); font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px;
+  }
+  .float-chip.a{ top:14%; left:8%; }
+  .float-chip.b{ bottom:12%; right:8%; }
+  .float-chip .dot{ width:8px; height:8px; border-radius:50%; background:var(--rose); }
+
+  /* Issues grid ("Popular Collection" style) */
+  .section-wrap{ max-width:1200px; margin:0 auto; padding:30px 48px 80px; }
+  .section-head{ text-align:center; margin-bottom:36px; }
+  .section-head h2{ font-size:32px; }
+  .section-head p{ color:var(--ink-dim); font-size:14px; margin-top:8px; }
+  .issue-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  @media (max-width:860px){ .issue-grid{ grid-template-columns:repeat(2,1fr); } }
+  .issue-card{
+    background:var(--card); border:1px solid var(--line); border-radius:20px; padding:0; overflow:hidden;
+    cursor:pointer; text-align:left;
+  }
+  .issue-card:hover{ box-shadow:0 14px 30px rgba(110,40,50,0.12); transform:translateY(-2px); }
+  .issue-thumb{
+    height:110px; background:var(--grad-panel); display:flex; align-items:center; justify-content:center; font-size:34px;
+  }
+  .issue-card .label{ padding:16px 18px 20px; font-weight:600; font-size:14px; }
+
+  /* Quiz */
+  .quiz-wrap{ max-width:640px; margin:0 auto; padding:20px 32px 100px; }
+  .quiz-card{ background:var(--card); border:1px solid var(--line); border-radius:24px; padding:40px; box-shadow:0 20px 50px rgba(43,35,32,0.05); }
+  .progress{ height:5px; background:var(--line); border-radius:6px; margin-bottom:30px; overflow:hidden; }
+  .progress .fill{ height:100%; background:var(--grad-panel); border-radius:6px; transition:width .25s ease; width:20%; }
+  .step{ display:none; }
+  .step.active{ display:block; }
+  .step h2{ font-size:24px; margin-bottom:6px; }
+  .step .step-sub{ color:var(--ink-dim); font-size:14px; margin-bottom:24px; font-family:'Inter',sans-serif; }
+  .opt-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:26px; }
+  .opt-grid.single{ grid-template-columns:1fr; }
+  .opt-btn{
+    background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:16px 18px;
+    text-align:left; cursor:pointer; font-family:'Inter',sans-serif; font-size:15px; font-weight:600; color:var(--ink);
+  }
+  .opt-btn:hover{ border-color:var(--rose); }
+  .opt-btn.selected{ border-color:var(--rose); background:#FDF1F0; color:var(--rose-dark); }
+  .opt-btn .d{ font-weight:400; font-size:12px; color:var(--ink-dim); margin-top:2px; }
+  .step-nav{ display:flex; justify-content:space-between; align-items:center; }
+  .back-link{ background:none; border:none; color:var(--ink-dim); font-size:14px; cursor:pointer; font-family:'Inter',sans-serif; }
+  .back-link:hover{ color:var(--ink); }
+  .next-btn{
+    background:var(--ink); color:#fff; border:none; padding:13px 28px; border-radius:999px;
+    font-weight:600; font-size:14px; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .next-btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  .next-btn:not(:disabled):hover{ background:var(--rose-dark); }
+
+  .email-field{ margin-bottom:22px; }
+  .email-field input{
+    width:100%; padding:15px 16px; border:1.5px solid var(--line); border-radius:12px;
+    font-size:15px; font-family:'Inter',sans-serif; outline:none;
+  }
+  .email-field input:focus{ border-color:var(--rose); }
+
+  /* Results */
+  .results-wrap{ display:none; max-width:720px; margin:0 auto; padding:20px 32px 100px; }
+  .results-wrap.active{ display:block; }
+  .results-head{ text-align:center; margin-bottom:32px; }
+  .results-head h2{ font-size:30px; margin-bottom:8px; }
+  .results-head p{ color:var(--ink-dim); font-size:14px; }
+  .plan-tag{
+    display:inline-block; background:#FDF1F0; color:var(--rose-dark); font-weight:700; font-size:12px;
+    padding:7px 16px; border-radius:999px; margin-bottom:16px; letter-spacing:0.3px;
+  }
+  .day-card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; margin-bottom:14px;
+  }
+  .day-card h3{ font-size:18px; color:var(--ink); margin-bottom:8px; font-weight:600; }
+  .day-card p{ font-size:14px; color:var(--ink-dim); font-family:'Inter',sans-serif; }
+  .day-card.locked{ position:relative; overflow:hidden; }
+  .day-card.locked .lock-content{ filter:blur(5px); user-select:none; pointer-events:none; }
+  .day-card.locked .lock-overlay{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:6px; background:rgba(255,255,255,0.6);
+  }
+  .lock-overlay .icon{ font-size:22px; }
+  .lock-overlay span{ font-size:13px; font-weight:700; color:var(--rose-dark); font-family:'Inter',sans-serif; }
+
+  .tip-box{ background:#FDF1F0; border:1px solid #F6DEDB; border-radius:16px; padding:18px 20px; margin-bottom:18px; font-size:14px; font-family:'Inter',sans-serif; }
+  .tip-box strong{ color:var(--rose-dark); }
+  .safety-box{ background:#FBEFE7; border:1px solid #F0DCC9; border-radius:16px; padding:18px 20px; margin-bottom:18px; font-size:13px; color:#7A4A2E; font-family:'Inter',sans-serif; }
+
+  .unlock-panel{
+    background:var(--grad-panel); position:relative; overflow:hidden;
+    border-radius:22px; padding:30px; text-align:center; margin-top:10px;
+  }
+  .unlock-panel .price{ font-size:36px; font-weight:800; color:#fff; margin:6px 0; font-family:'Playfair Display',serif; }
+  .unlock-panel .was{ text-decoration:line-through; color:rgba(255,255,255,0.7); font-size:17px; margin-right:8px; }
+  .unlock-note{ font-size:12px; color:rgba(255,255,255,0.85); margin-top:10px; font-family:'Inter',sans-serif; }
+  .unlock-btn{
+    background:#fff; color:var(--ink); border:none; padding:16px 30px; border-radius:999px;
+    font-weight:700; font-size:16px; cursor:pointer; font-family:'Inter',sans-serif; width:100%; margin-top:12px;
+  }
+  .unlock-btn:hover{ box-shadow:0 10px 26px rgba(0,0,0,0.18); }
+
+  footer{ text-align:center; padding:36px; color:var(--ink-dim); font-size:13px; border-top:1px solid var(--line); }
+
+  .test-mode-badge{
+    display:inline-block; background:#2B2320; color:#fff; font-size:11px; font-weight:700;
+    padding:5px 12px; border-radius:999px; margin-bottom:10px; letter-spacing:0.5px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#top">PuppaPlan</a>
+  <div class="nav-links">
+    <a href="#top">Home</a>
+    <a onclick="document.getElementById('issues').scrollIntoView({behavior:'smooth'})">Common Issues</a>
+    <a onclick="scrollToQuiz()">Take the Quiz</a>
+  </div>
+  <button class="nav-cta" onclick="scrollToQuiz()">Get My Plan</button>
+</nav>
+
+<div class="hero" id="top">
+  <div>
+    <div class="eyebrow">Dog Training, Personalized</div>
+    <h1>Calmer walks.<br>Happier dog.</h1>
+    <p>Answer 3 quick questions about your dog's size, age, and the one behavior you most want to fix — get a step-by-step plan made for them, not a generic guide.</p>
+    <button class="hero-cta" onclick="scrollToQuiz()">Take the Free Quiz →</button>
+    <div class="hero-sub">Takes about 60 seconds. No account needed.</div>
+  </div>
+  <div class="hero-art">
+    <div class="grain"></div>
+    <img class="mascot" src="puppaplan-pfp.png" alt="PuppaPlan mascot">
+    <div class="float-chip a"><span class="dot"></span> Positive-reinforcement based</div>
+    <div class="float-chip b"><span class="dot"></span> 5-day kickstart plan</div>
+  </div>
+</div>
+
+<div class="section-wrap" id="issues">
+  <div class="section-head">
+    <h2>Common Issues We Help With</h2>
+    <p>Pick the one that matters most right now — or just take the full quiz below.</p>
+  </div>
+  <div class="issue-grid">
+    <button class="issue-card" onclick="quickStart('leash')">
+      <div class="issue-thumb">🦮</div>
+      <div class="label">Leash Pulling</div>
+    </button>
+    <button class="issue-card" onclick="quickStart('separation')">
+      <div class="issue-thumb">🚪</div>
+      <div class="label">Separation Anxiety</div>
+    </button>
+    <button class="issue-card" onclick="quickStart('potty')">
+      <div class="issue-thumb">🏡</div>
+      <div class="label">Potty Training</div>
+    </button>
+    <button class="issue-card" onclick="quickStart('barking')">
+      <div class="issue-thumb">📢</div>
+      <div class="label">Excessive Barking</div>
+    </button>
+  </div>
+</div>
+
+<div class="quiz-wrap" id="quiz">
+  <div class="quiz-card">
+    <div class="progress"><div class="fill" id="progressFill"></div></div>
+
+    <div class="step active" data-step="1">
+      <h2>What size is your dog?</h2>
+      <div class="step-sub">This changes a few of the handling tips in your plan.</div>
+      <div class="opt-grid" id="sizeOpts">
+        <button class="opt-btn" data-value="small">Small<div class="d">Under 25 lb</div></button>
+        <button class="opt-btn" data-value="medium">Medium<div class="d">25–60 lb</div></button>
+        <button class="opt-btn" data-value="large">Large<div class="d">60 lb+</div></button>
+      </div>
+      <div class="step-nav"><span></span><button class="next-btn" id="next1" disabled onclick="goStep(2)">Next →</button></div>
+    </div>
+
+    <div class="step" data-step="2">
+      <h2>How old is your dog?</h2>
+      <div class="step-sub">Puppies and adult dogs need different pacing.</div>
+      <div class="opt-grid" id="ageOpts">
+        <button class="opt-btn" data-value="puppy">Puppy<div class="d">Under 1 year</div></button>
+        <button class="opt-btn" data-value="adult">Adult<div class="d">1 year or older</div></button>
+      </div>
+      <div class="step-nav">
+        <button class="back-link" onclick="goStep(1)">← Back</button>
+        <button class="next-btn" id="next2" disabled onclick="goStep(3)">Next →</button>
+      </div>
+    </div>
+
+    <div class="step" data-step="3">
+      <h2>What's the #1 thing you want to fix?</h2>
+      <div class="step-sub">Pick the one that matters most right now.</div>
+      <div class="opt-grid single" id="issueOpts">
+        <button class="opt-btn" data-value="leash">Leash Pulling</button>
+        <button class="opt-btn" data-value="separation">Separation Anxiety</button>
+        <button class="opt-btn" data-value="potty">Potty Training</button>
+        <button class="opt-btn" data-value="barking">Excessive Barking</button>
+        <button class="opt-btn" data-value="reactivity">Reactivity Toward Other Dogs/People</button>
+      </div>
+      <div class="step-nav">
+        <button class="back-link" onclick="goStep(2)">← Back</button>
+        <button class="next-btn" id="next3" disabled onclick="goStep(4)">Next →</button>
+      </div>
+    </div>
+
+    <div class="step" data-step="4">
+      <h2>Where should we send your plan?</h2>
+      <div class="step-sub">We'll show it to you right here too — this just lets you keep a copy.</div>
+      <div class="email-field">
+        <input type="email" id="emailInput" placeholder="you@email.com" required>
+      </div>
+      <div class="step-nav">
+        <button class="back-link" onclick="goStep(3)">← Back</button>
+        <button class="next-btn" id="next4" onclick="submitQuiz()">Get My Plan →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="results-wrap" id="results">
+  <div class="results-head">
+    <div class="plan-tag" id="planTag"></div>
+    <h2>Your Dog's Custom 5-Day Plan</h2>
+    <p id="planIntro"></p>
+  </div>
+
+  <div class="tip-box" id="sizeTip"></div>
+  <div class="tip-box" id="ageTip"></div>
+  <div class="safety-box" id="safetyBox" style="display:none;"></div>
+
+  <div id="dayCards"></div>
+
+  <div class="unlock-panel" id="unlockPanel">
+    <div class="grain"></div>
+    <div class="unlock-note" style="margin-top:0;">Days 2–5 are locked</div>
+    <div class="price"><span class="was">$29</span>$14</div>
+    <button class="unlock-btn" onclick="unlockPlan()">Unlock My Full Plan</button>
+    <div class="unlock-note">One-time payment. Instant access.</div>
+  </div>
+</div>
+
+<footer>&copy; 2026 PuppaPlan. Not a substitute for professional veterinary or behavioral care.</footer>
+
+<script>
+  // ---------- Content library ----------
+  // Each issue has a 5-day core plan. Size/age tips are combined in on top
+  // of whichever issue is selected, so the output feels personalized without
+  // needing a full unique plan written per breed/age/issue combination.
+  const PLANS = {
+    leash: {
+      label: 'Leash Pulling',
+      intro: 'A 5-day plan to build loose-leash walking using positive reinforcement — no prong or shock collars.',
+      days: [
+        { title: 'Day 1 — Build a Positive Leash Association', body: 'Start in a low-distraction area like your yard or hallway. Let your dog wear the leash loosely while you give treats, so the leash itself starts to mean good things before you add any walking.' },
+        { title: 'Day 2 — The Stop-and-Stand Method', body: 'Every time the leash goes tight, stop walking completely and stand still. Only move again once the leash slackens. This teaches your dog that pulling makes the walk stop, not go faster.' },
+        { title: 'Day 3 — Engage-Disengage', body: 'Reward your dog every time they check in with you (make eye contact) instead of pulling toward something. This builds the habit of looking to you, not just at what they want.' },
+        { title: 'Day 4 — Direction Changes', body: 'Whenever your dog gets ahead of you, calmly turn and walk a different direction. This keeps them checking in on where you are instead of forging ahead on autopilot.' },
+        { title: 'Day 5 — Put It Together', body: 'Take a short real walk (10–15 minutes) in a mildly distracting spot, combining stop-and-stand with engage-disengage. Keep it short so you end on a win, not a struggle.' }
+      ]
+    },
+    separation: {
+      label: 'Separation Anxiety',
+      intro: 'A 5-day plan to build tolerance for alone time gradually and safely.',
+      days: [
+        { title: 'Day 1 — Neutralize Departure Cues', body: 'Pick up your keys, put on your shoes, grab your bag — then don\'t leave. Repeat a few times a day so these cues stop predicting that you\'re about to disappear.' },
+        { title: 'Day 2 — Micro Departures', body: 'Step outside for 30 seconds, then come back in calmly without a big greeting (which can actually heighten anxiety around comings and goings). Repeat a few times, staying calm yourself.' },
+        { title: 'Day 3 — Make Alone Time Rewarding', body: 'Right before you leave, give a long-lasting treat or puzzle toy, so alone time starts to mean something good is happening, not just that you\'re gone.' },
+        { title: 'Day 4 — Extend the Gap', body: 'Stretch departures to 5–10 minutes. If you have a camera, check in quietly. If your dog seems distressed rather than settled, that\'s a sign to slow the pace down, not push through it.' },
+        { title: 'Day 5 — A Real Departure', body: 'Go through your full normal leaving routine and step out for 15–20 minutes. Come back calm and low-key, not with a big excited entrance.' }
+      ],
+      safety: 'If your dog shows severe signs — destructive damage, self-injury, non-stop howling, or panic — this is beyond what a self-guided plan should handle alone. Please involve a vet or certified behaviorist.'
+    },
+    potty: {
+      label: 'Potty Training',
+      intro: 'A 5-day plan to build a reliable potty routine.',
+      days: [
+        { title: 'Day 1 — Set a Consistent Schedule', body: 'Take your dog out first thing in the morning, after every meal, after naps, and right before bed. Consistency matters far more than frequency.' },
+        { title: 'Day 2 — Pick One Spot', body: 'Choose a single designated potty spot and always walk your dog there on leash, even in your own yard, so the location itself becomes strongly associated with going.' },
+        { title: 'Day 3 — Reward the Instant It Happens', body: 'Praise and reward within 3 seconds of your dog finishing outside. Timing is what actually builds the connection — waiting even 10 seconds weakens it.' },
+        { title: 'Day 4 — Supervise Indoors', body: 'Keep your dog in view when loose inside, and use a crate or gated area when you can\'t watch directly. Dogs rarely soil the space they sleep in, which works in your favor.' },
+        { title: 'Day 5 — Handle Accidents Correctly', body: 'If an accident happens, clean it with an enzymatic cleaner, not a regular household cleaner — enzymatic cleaners remove the scent markers that would otherwise pull your dog back to the same spot.' }
+      ]
+    },
+    barking: {
+      label: 'Excessive Barking',
+      intro: 'A 5-day plan to reduce barking by addressing what\'s actually triggering it.',
+      days: [
+        { title: 'Day 1 — Find the Trigger', body: 'Spend today just observing. Is it the doorbell, passersby, other dogs, or being left alone? The right fix depends entirely on what\'s actually causing it.' },
+        { title: 'Day 2 — Teach "Quiet"', body: 'Wait for a natural pause in barking, say "quiet," and reward immediately. Avoid yelling over the barking — to your dog, that often reads as you joining in.' },
+        { title: 'Day 3 — Manage the Environment', body: 'Reduce access to the trigger where possible — close blinds for a dog that barks at passersby, or use a baby gate to block a window view.' },
+        { title: 'Day 4 — Reward Calm Proactively', body: 'Catch your dog being calm near a trigger — not just quiet after barking — and reward that. You\'re reinforcing the behavior you want to see more of.' },
+        { title: 'Day 5 — Practice Under Mild Pressure', body: 'Recreate a mild version of the trigger (a doorbell sound clip, a walk past a fenced yard) and practice the "quiet" cue, rewarding calm responses.' }
+      ]
+    },
+    reactivity: {
+      label: 'Reactivity Toward Other Dogs/People',
+      intro: 'A 5-day plan using distance and counter-conditioning to reduce reactive responses.',
+      days: [
+        { title: 'Day 1 — Find the Threshold', body: 'Find your dog\'s "threshold distance" — the closest they can be to a trigger while still staying calm enough to take treats. This distance is your starting point, not a failure.' },
+        { title: 'Day 2 — Counter-Condition at Threshold', body: 'When the trigger appears at threshold distance, feed treats continuously until it\'s gone. You\'re building a "trigger = good things happen" association.' },
+        { title: 'Day 3 — Decrease Distance Gradually', body: 'Only move closer once your dog is consistently relaxed at the current distance over multiple sessions. Rushing this step is the most common setback.' },
+        { title: 'Day 4 — The "Look At That" Game', body: 'Reward your dog for calmly noticing the trigger and looking back at you, rather than fixating or reacting. This builds a new habit in place of the old one.' },
+        { title: 'Day 5 — Real-World Practice', body: 'Combine everything on an actual walk, staying at a safe distance from triggers. Keep the session short and end it before your dog gets overwhelmed.' }
+      ],
+      safety: 'If reactivity includes lunging with contact or biting, please work with a certified professional trainer or veterinary behaviorist in person. This plan is for general management — not a substitute for hands-on safety work.'
+    }
+  };
+
+  const SIZE_TIPS = {
+    small: 'Small dogs are often carried past challenges instead of walked through them — make sure they\'re getting real practice on the ground, not skipped past triggers in your arms.',
+    medium: 'Most general training timelines apply well to medium-sized dogs — the biggest lever for you is usually consistency across everyone in the household.',
+    large: 'Physical management matters more with a large dog — a front-clip harness can make leash work much easier to control safely while you build the new habit.'
+  };
+  const AGE_TIPS = {
+    puppy: 'Puppies have short attention spans — keep every session under 5–10 minutes, and expect to repeat exercises more than you would with an adult dog.',
+    adult: 'Adult dogs often already have a practiced habit to unlearn first — expect the first couple of days to feel like undoing old patterns before the new behavior takes over.'
+  };
+  const SIZE_LABELS = { small: 'Small Dog', medium: 'Medium Dog', large: 'Large Dog' };
+  const AGE_LABELS = { puppy: 'Puppy', adult: 'Adult Dog' };
+
+  // ---------- Stripe Payment Link ----------
+  // Create a Payment Link in your Stripe dashboard (no code needed) and
+  // paste the URL below. Until you do, "Unlock" runs in TEST MODE so the
+  // funnel is fully demoable before payments are wired up.
+  const STRIPE_PAYMENT_LINK = ''; // e.g. 'https://buy.stripe.com/xxxxxxxx'
+
+  // ---------- Quiz state/logic ----------
+  const state = { size: null, age: null, issue: null, email: null };
+  let currentStep = 1;
+
+  function scrollToQuiz(){ document.getElementById('quiz').scrollIntoView({ behavior:'smooth' }); }
+
+  // Clicking an "Common Issues" card jumps straight to the quiz with that
+  // issue pre-selected, skipping ahead to step 1 (size) so the funnel still
+  // collects size/age context, just with less typing for the visitor.
+  function quickStart(issueValue){
+    state.issue = issueValue;
+    document.querySelectorAll('#issueOpts .opt-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.value === issueValue);
+    });
+    document.getElementById('next3').disabled = false;
+    scrollToQuiz();
+  }
+
+  function setupOptionGroup(groupId, field, nextBtnId){
+    document.querySelectorAll('#' + groupId + ' .opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#' + groupId + ' .opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state[field] = btn.dataset.value;
+        document.getElementById(nextBtnId).disabled = false;
+      });
+    });
+  }
+  setupOptionGroup('sizeOpts', 'size', 'next1');
+  setupOptionGroup('ageOpts', 'age', 'next2');
+  setupOptionGroup('issueOpts', 'issue', 'next3');
+
+  function goStep(n){
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelector('.step[data-step="' + n + '"]').classList.add('active');
+    currentStep = n;
+    document.getElementById('progressFill').style.width = (n * 20) + '%';
+  }
+
+  function submitQuiz(){
+    const emailInput = document.getElementById('emailInput');
+    const email = emailInput.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailInput.style.borderColor = '#D45E71';
+      emailInput.focus();
+      return;
+    }
+    state.email = email;
+    document.getElementById('progressFill').style.width = '100%';
+    renderResults();
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('results').classList.add('active');
+    window.scrollTo({ top: document.getElementById('results').offsetTop - 20, behavior: 'smooth' });
+
+    // Lead captured even if they never pay — this is the list you retarget
+    // with ads/email later. Wire this fetch to your own list/CRM/Zapier
+    // webhook when you're ready; it's a no-op object for now.
+    console.log('Lead captured:', { email: state.email, size: state.size, age: state.age, issue: state.issue });
+  }
+
+  function renderResults(){
+    const plan = PLANS[state.issue];
+    document.getElementById('planTag').textContent = SIZE_LABELS[state.size] + ' · ' + AGE_LABELS[state.age] + ' · ' + plan.label;
+    document.getElementById('planIntro').textContent = plan.intro;
+    document.getElementById('sizeTip').innerHTML = '<strong>Size tip:</strong> ' + SIZE_TIPS[state.size];
+    document.getElementById('ageTip').innerHTML = '<strong>Age tip:</strong> ' + AGE_TIPS[state.age];
+
+    const safetyBox = document.getElementById('safetyBox');
+    if (plan.safety) {
+      safetyBox.style.display = 'block';
+      safetyBox.innerHTML = '<strong>Please read:</strong> ' + plan.safety;
+    } else {
+      safetyBox.style.display = 'none';
+    }
+
+    const cardsEl = document.getElementById('dayCards');
+    cardsEl.innerHTML = plan.days.map((d, i) => {
+      const locked = i > 0; // Day 1 free, Days 2-5 locked
+      return `
+        <div class="day-card ${locked ? 'locked' : ''}">
+          ${locked ? '<div class="lock-overlay"><div class="icon">🔒</div><span>Unlock to see Day ' + (i+1) + '</span></div>' : ''}
+          <div class="${locked ? 'lock-content' : ''}">
+            <h3>${d.title}</h3>
+            <p>${d.body}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function unlockPlan(){
+    if (STRIPE_PAYMENT_LINK) {
+      // Real payment — send them to your Stripe-hosted checkout page.
+      window.location.href = STRIPE_PAYMENT_LINK;
+      return;
+    }
+    // TEST MODE — no Stripe link configured yet, so simulate the unlock
+    // instantly. Replace STRIPE_PAYMENT_LINK above before running real ads.
+    document.querySelectorAll('.day-card.locked').forEach(card => card.classList.remove('locked'));
+    const panel = document.getElementById('unlockPanel');
+    panel.innerHTML = '<div class="test-mode-badge">TEST MODE — no real charge</div><div style="font-weight:700; color:#fff;">Unlocked! (Stripe not connected yet)</div>';
+  }
+</script>
+
+</body>
+</html>
